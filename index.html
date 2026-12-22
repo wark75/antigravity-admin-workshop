@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" style="font-size: 20px;">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Antigravity App 校內行政人員實戰研習（完整擴充版）</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --muted-foreground: #475569;
+      --link: #1d4ed8;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #dc2626;
+    }
+    .slide { display: none; animation: fadeIn 0.22s ease-out; }
+    .slide.active { display: flex; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px;
+      font-size: 0.8rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .btn-unified {
+      background-color: var(--secondary);
+      color: var(--secondary-foreground);
+      border: 1px solid var(--border);
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btn-unified:hover:not(:disabled) {
+      opacity: 0.88;
+    }
+    .btn-unified-active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border: 1px solid var(--primary);
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .btn-unified-active:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen flex flex-col">
+
+  <!-- Top Projector Control Bar -->
+  <header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-9 h-9 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm shrink-0">
+        AGY
+      </div>
+      <div class="min-w-0">
+        <div class="text-sm font-bold truncate">Google Antigravity App 校內行政人員實戰研習</div>
+        <div class="text-xs text-[var(--muted-foreground)] flex items-center gap-2">
+          <span id="slide-section-badge">開場導論</span>
+          <span>•</span>
+          <span id="slide-time-badge">00–05 分</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <!-- Font Size Switcher -->
+      <div class="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-xs gap-0.5" role="group" aria-label="字體大小切換">
+        <span class="px-2 text-[var(--muted-foreground)] hidden sm:inline">字體</span>
+        <button type="button" data-size="sm" class="font-btn btn-unified px-2.5 py-1 rounded-md font-medium">小</button>
+        <button type="button" data-size="md" class="font-btn btn-unified px-2.5 py-1 rounded-md font-medium">中</button>
+        <button type="button" data-size="lg" class="font-btn btn-unified-active px-2.5 py-1 rounded-md font-bold">大</button>
+      </div>
+
+      <button id="btn-grid" type="button" title="總覽所有投影片 (G)"
+        class="btn-unified px-2.5 py-1.5 rounded-lg text-xs font-medium">
+        📑 目錄
+      </button>
+      <button id="btn-fullscreen" type="button" title="全螢幕投影 (F)"
+        class="btn-unified px-2.5 py-1.5 rounded-lg text-xs font-medium">
+        ⛶ 全螢幕
+      </button>
+      <div class="flex items-center gap-1">
+        <button id="btn-prev" type="button" title="上一頁 (←)"
+          class="btn-unified px-3 py-1.5 rounded-lg text-xs font-medium disabled:opacity-40">
+          ← 上頁
+        </button>
+        <span id="slide-counter" class="px-2 text-xs font-mono tabular-nums text-[var(--muted-foreground)]">1 / 14</span>
+        <button id="btn-next" type="button" title="下一頁 (→)"
+          class="btn-unified-active px-3 py-1.5 rounded-lg text-xs font-bold disabled:opacity-40">
+          下頁 →
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Progress Bar -->
+  <div class="w-full h-1.5 bg-[var(--border)]">
+    <div id="progress-bar" class="h-full bg-[var(--primary)] transition-all duration-300" style="width: 7%;"></div>
+  </div>
+
+  <!-- Slide Overview Grid Modal -->
+  <div id="grid-modal" class="hidden fixed inset-0 z-40 bg-[var(--background)]/95 backdrop-blur p-6 overflow-y-auto">
+    <div class="max-w-5xl mx-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+        <h2 class="text-xl font-bold">投影片目錄總覽（共 14 頁，點擊跳轉）</h2>
+        <button id="btn-close-grid" type="button" class="btn-unified px-3 py-1.5 rounded-lg text-sm font-medium">
+          關閉 (Esc)
+        </button>
+      </div>
+      <div id="grid-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- Image Zoom Lightbox Modal -->
+  <div id="img-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm p-4 sm:p-8 flex items-center justify-center">
+    <div class="relative max-w-6xl w-full flex flex-col items-center gap-3">
+      <img id="img-modal-src" src="" alt="放大檢視" class="max-h-[82vh] w-auto rounded-xl border border-white/20 shadow-2xl" />
+      <div class="flex items-center gap-4 text-white text-sm">
+        <span id="img-modal-caption"></span>
+        <button id="btn-close-img" type="button" class="btn-unified-active px-3 py-1 rounded-lg text-xs font-bold">關閉 (Esc)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Slide Stage -->
+  <main class="flex-1 flex flex-col justify-center px-4 sm:px-8 py-6 max-w-6xl w-full mx-auto">
+
+    <!-- SLIDE 1: Cover -->
+    <section class="slide active flex-col justify-center space-y-6" data-title="封面：50 分鐘研習總覽" data-section="開場導論" data-time="00–05 分">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 sm:p-10 space-y-6 shadow-sm">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] text-sm font-medium text-[var(--primary)]">
+          <span>🚀 校內行政人員 AI 賦能研習</span>
+          <span>•</span>
+          <span>50 分鐘實戰工作坊</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+          Google Antigravity App<br />
+          <span class="text-[var(--primary)]">行政新手從零上手全攻略</span>
+        </h1>
+        <p class="text-base sm:text-lg text-[var(--muted-foreground)] max-w-3xl leading-relaxed">
+          不寫程式、不背指令！從下載安裝、帳號登入、模型選擇，到檔案點名、<code class="font-mono text-[var(--primary)]">/learn</code> 記憶規矩，以及<strong>六大處室（教務／學務／總務／輔導／人事／會計）</strong>實戰提示詞庫，一次帶您上手。
+        </p>
+
+        <div class="pt-4 border-t border-[var(--border)]">
+          <div class="text-sm font-semibold text-[var(--muted-foreground)] mb-3">⏱️ 今日 50 分鐘研習路線圖（點擊可跳轉單元）</div>
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+            <button type="button" onclick="goToSlide(1)" class="btn-unified text-left p-3.5 rounded-xl">
+              <div class="text-xs font-mono text-[var(--primary)]">00–05 分</div>
+              <div class="text-base font-bold mt-0.5">觀念破冰</div>
+              <div class="text-xs text-[var(--muted-foreground)]">AI 助理差異</div>
+            </button>
+            <button type="button" onclick="goToSlide(2)" class="btn-unified text-left p-3.5 rounded-xl">
+              <div class="text-xs font-mono text-[var(--primary)]">05–22 分</div>
+              <div class="text-base font-bold mt-0.5">Part 1 環境建置</div>
+              <div class="text-xs text-[var(--muted-foreground)]">下載安裝與登入</div>
+            </button>
+            <button type="button" onclick="goToSlide(5)" class="btn-unified text-left p-3.5 rounded-xl">
+              <div class="text-xs font-mono text-[var(--primary)]">22–32 分</div>
+              <div class="text-base font-bold mt-0.5">Part 2 模型指南</div>
+              <div class="text-xs text-[var(--muted-foreground)]">選模型與看額度</div>
+            </button>
+            <button type="button" onclick="goToSlide(7)" class="btn-unified text-left p-3.5 rounded-xl">
+              <div class="text-xs font-mono text-[var(--primary)]">32–47 分</div>
+              <div class="text-base font-bold mt-0.5">Part 3 指令與實作</div>
+              <div class="text-xs text-[var(--muted-foreground)]">@ /schedule /learn 處室演練</div>
+            </button>
+            <button type="button" onclick="goToSlide(11)" class="btn-unified text-left p-3.5 rounded-xl">
+              <div class="text-xs font-mono text-[var(--primary)]">47–50 分</div>
+              <div class="text-base font-bold mt-0.5">排錯、資安與 Q&amp;A</div>
+              <div class="text-xs text-[var(--muted-foreground)]">去識別化對照</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: Why Antigravity -->
+    <section class="slide flex-col justify-center space-y-6" data-title="為什麼行政人員需要 Antigravity？" data-section="開場導論" data-time="00–05 分">
+      <div class="space-y-1">
+        <span class="text-sm font-semibold uppercase tracking-wider text-[var(--primary)]">開場觀念</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">一般網頁版 AI vs. Antigravity 桌面工作台</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 space-y-4">
+          <div class="text-lg font-bold text-[var(--muted-foreground)]">💬 傳統網頁聊天機器人</div>
+          <ul class="space-y-3 text-base text-[var(--muted-foreground)] leading-relaxed">
+            <li class="flex items-start gap-2.5"><span class="shrink-0">1️⃣</span><span>每次都要「複製文字 → 貼上 → 等回答 → 再複製回 Word」</span></li>
+            <li class="flex items-start gap-2.5"><span class="shrink-0">2️⃣</span><span>看不到您電腦資料夾裡的公文範本與逐字稿</span></li>
+            <li class="flex items-start gap-2.5"><span class="shrink-0">3️⃣</span><span>講得不夠清楚時，AI 只會自己猜，產出常常不合用</span></li>
+            <li class="flex items-start gap-2.5"><span class="shrink-0">4️⃣</span><span>每次開新對話，都要重新提醒「日期用民國年、加上處室敬啟」</span></li>
+          </ul>
+        </div>
+        <div class="bg-[var(--card)] border-2 border-[var(--primary)] rounded-2xl p-6 space-y-4">
+          <div class="text-lg font-bold text-[var(--primary)]">🚀 Google Antigravity App</div>
+          <ul class="space-y-3 text-base leading-relaxed">
+            <li class="flex items-start gap-2.5"><span class="shrink-0">✅</span><span><strong>直接讀寫本機資料夾：</strong>會議逐字稿、Excel 名單丟進去就能整理。</span></li>
+            <li class="flex items-start gap-2.5"><span class="shrink-0">✅</span><span><strong>串接 Google 雲端工具：</strong>直接讀取 Drive、Docs、Sheets 與 Calendar。</span></li>
+            <li class="flex items-start gap-2.5"><span class="shrink-0">✅</span><span><strong>會反問、會先寫計畫：</strong>用 <code class="font-mono text-[var(--primary)]">/grill-me</code> 問清楚再動工。</span></li>
+            <li class="flex items-start gap-2.5"><span class="shrink-0">✅</span><span><strong>越用越懂你的習慣：</strong>用 <code class="font-mono text-[var(--primary)]">/learn</code> 把學校格式要求存成永久技能！</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: Part 1 Download & Install -->
+    <section class="slide flex-col justify-center space-y-4" data-title="Part 1-1：下載與雙平台安裝" data-section="Part 1：環境建置" data-time="05–12 分">
+      <div class="space-y-1">
+        <span class="text-sm font-semibold uppercase tracking-wider text-[var(--primary)]">Part 1 • Step 1</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">下載與安裝 Antigravity App</h2>
+        <p class="text-sm text-[var(--muted-foreground)]">
+          官方下載頁：<a href="https://antigravity.google/download" target="_blank" class="text-[var(--link)] underline font-mono">https://antigravity.google/download</a>
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 space-y-2">
+          <img src="assets/download_page_ui_1797929378198.jpg" alt="Antigravity 官方下載頁面示意圖"
+            class="zoomable w-full rounded-xl border border-[var(--border)] cursor-zoom-in hover:opacity-95 transition"
+            data-caption="官方下載頁 (antigravity.google/download) — 選擇 Windows 或 macOS" />
+          <div class="text-xs text-[var(--muted-foreground)] text-center">🔍 點擊圖片可放大檢視下載按鈕位置</div>
+        </div>
+
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap gap-2 border-b border-[var(--border)] pb-3">
+            <button type="button" class="os-tab btn-unified-active px-4 py-2 rounded-lg text-sm font-bold" data-os="win">
+              🪟 Windows 電腦
+            </button>
+            <button type="button" class="os-tab btn-unified px-4 py-2 rounded-lg text-sm font-bold" data-os="mac">
+              🍎 Mac 電腦 (macOS)
+            </button>
+          </div>
+
+          <div id="os-win" class="os-panel space-y-3">
+            <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-xs font-mono text-[var(--primary)]">步驟 1：選下載版本</div>
+              <div class="font-bold text-base">點選 Download for x64 (Windows 10/11)</div>
+              <p class="text-sm text-[var(--muted-foreground)] mt-1">一般學校桌機/筆電選 <strong>x64</strong> 即可。</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-xs font-mono text-[var(--primary)]">步驟 2：雙擊安裝</div>
+              <div class="font-bold text-base">打開 .exe 安裝檔，一路點「下一步」</div>
+              <p class="text-sm text-[var(--muted-foreground)] mt-1">忘記系統位元？按 <span class="kbd">Win</span> + <span class="kbd">I</span> → 系統 → 關於。</p>
+            </div>
+          </div>
+
+          <div id="os-mac" class="os-panel hidden space-y-3">
+            <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-xs font-mono text-[var(--primary)]">步驟 1：確認晶片</div>
+              <div class="font-bold text-base">M1~M4 選 Apple Silicon；舊款選 Intel</div>
+              <p class="text-sm text-[var(--muted-foreground)] mt-1">點左上角  →「關於這台 Mac」即可確認。</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+              <div class="text-xs font-mono text-[var(--primary)]">步驟 2：拖曳安裝</div>
+              <div class="font-bold text-base">打開 .dmg 檔，拖曳進「應用程式」</div>
+              <p class="text-sm text-[var(--muted-foreground)] mt-1">需要 macOS 13 (Ventura) 或更新版本。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: Part 1 Login & Plugins -->
+    <section class="slide flex-col justify-center space-y-4" data-title="Part 1-2：登入帳號與啟用雲端外掛" data-section="Part 1：環境建置" data-time="12–17 分">
+      <div class="space-y-1">
+        <span class="text-sm font-semibold uppercase tracking-wider text-[var(--primary)]">Part 1 • Step 2</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">登入帳號、選擇介面與連接 Google 雲端</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 space-y-2">
+          <img src="assets/login_plugins_ui_1797929379296.jpg" alt="Antigravity 登入與 Plugins 設定畫面"
+            class="zoomable w-full rounded-xl border border-[var(--border)] cursor-zoom-in hover:opacity-95 transition"
+            data-caption="登入 Continue with Google → 選 Knowledge Work → 開啟 Google Drive/Docs/Sheets" />
+          <div class="text-xs text-[var(--muted-foreground)] text-center">🔍 點擊圖片可放大檢視設定畫面</div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-3">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-1.5">
+            <div class="text-base font-bold">🏫 學校 Google Workspace 帳號注意</div>
+            <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+              學校帳號若尚未由資訊組開通，可能會顯示「無權限」。<strong>現場備案：請直接改用個人 <code class="font-mono text-[var(--primary)]">@gmail.com</code> 登入</strong>，即可立刻取得免費額度操作！
+            </p>
+          </div>
+          <div class="bg-[var(--card)] border-2 border-[var(--primary)] rounded-2xl p-4 space-y-1.5">
+            <div class="text-base font-bold text-[var(--primary)]">✅ 首次設定兩大關鍵動作</div>
+            <ol class="text-sm space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>介面模式（Layout）請選 <strong>Knowledge Work（知識工作）</strong>。</li>
+              <li>在右側 <strong>Plugins</strong> 把 <strong>Google Drive、Docs、Sheets、Calendar</strong> 開關打開並授權。</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: Part 1 UI Tour -->
+    <section class="slide flex-col justify-center space-y-4" data-title="Part 1-3：認識四大介面區域" data-section="Part 1：環境建置" data-time="17–22 分">
+      <div class="space-y-1">
+        <span class="text-sm font-semibold uppercase tracking-wider text-[var(--primary)]">Part 1 • Step 3</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">認識 Antigravity App 四大核心區域（點擊數字看說明）</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 space-y-2">
+          <img src="assets/app_layout_guide_1797926780082.jpg" alt="Antigravity App 四大介面區域導覽圖"
+            class="zoomable w-full rounded-xl border border-[var(--border)] cursor-zoom-in hover:opacity-95 transition"
+            data-caption="Antigravity App 介面導覽：① Projects ② Plugins ③ /與@ ④ 模型切換" />
+          <div class="text-xs text-[var(--muted-foreground)] text-center">🔍 點擊圖片可放大；點右側按鈕切換區域解說</div>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col justify-between space-y-3">
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" onclick="selectHotspot(1)" class="hs-btn btn-unified-active py-2 rounded-xl font-bold text-sm">① 專案</button>
+            <button type="button" onclick="selectHotspot(2)" class="hs-btn btn-unified py-2 rounded-xl font-bold text-sm">② 外掛</button>
+            <button type="button" onclick="selectHotspot(3)" class="hs-btn btn-unified py-2 rounded-xl font-bold text-sm">③ 指令</button>
+            <button type="button" onclick="selectHotspot(4)" class="hs-btn btn-unified py-2 rounded-xl font-bold text-sm">④ 模型</button>
+          </div>
+
+          <div id="hotspot-detail" class="bg-[var(--card)] border-2 border-[var(--primary)] rounded-2xl p-5 space-y-2">
+            <div class="text-xs font-mono text-[var(--primary)]">區域 ① 說明</div>
+            <h3 class="text-xl font-bold">Projects（專案工作區）</h3>
+            <p class="text-base text-[var(--muted-foreground)] leading-relaxed">
+              請在電腦桌面建立一個「<strong>校務行政AI工作區</strong>」資料夾並在這裡選取它。AI 就能直接讀取裡面的會議紀錄或範本，也不會與其他業務混淆。
+            </p>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 text-sm">
+            🛡️ <strong>安全提醒：</strong>權限設定請保持預設的「執行前詢問（Request Review）」，AI 修改檔案前都會先請您核准。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: Part 2 Models Intro -->
+    <section class="slide flex-col justify-center space-y-4" data-title="Part 2-1：認識 AI 模型與情境推薦" data-section="Part 2：模型指南" data-time="22–28 分">
+      <div class="space-y-1">
+        <span class="text-sm font-semibold uppercase tracking-wider text-[var(--primary)]">Part 2 • 模型家族</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">用辦公室分工看懂三大 Gemini 4 模型</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 space-y-2">
+          <img src="assets/models_comparison_card_1797926783646.jpg" alt="三大模型辦公室分工圖卡"
+            class="zoomable w-full rounded-xl border border-[var(--border)] cursor-zoom-in hover:opacity-95 transition"
+            data-caption="Hydrogen/Helium (日常快手) · Neon/Carbon (策略軍師) · Orchestrator (智慧總管)" />
+          <div class="text-xs text-[var(--muted-foreground)] text-center">🔍 點擊圖片可放大檢視完整比較</div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-3">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2 text-sm">
+            <div>⚡ <strong>Hydrogen / Helium：</strong>反應最快、最省額度（<strong>免費帳號可用</strong>）。</div>
+            <div>🧠 <strong>Neon / Carbon：</strong>思考最深（需 Pro / Team 付費方案）。</div>
+            <div>👑 <strong>Orchestrator：</strong>自動派工總管（有權限時<strong>預設推薦</strong>）。</div>
+          </div>
+
+          <div class="bg-[var(--card)] border-2 border-[var(--primary)] rounded-2xl p-4 space-y-3">
+            <div class="text-sm font-bold">🎯 點選行政任務，看看推薦哪個模型？</div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="recommendModel('email', this)" class="rec-btn btn-unified-active px-3 py-1.5 rounded-lg text-sm font-bold">寫家長通知信</button>
+              <button type="button" onclick="recommendModel('plan', this)" class="rec-btn btn-unified px-3 py-1.5 rounded-lg text-sm font-medium">籌備全校校慶</button>
+              <button type="button" onclick="recommendModel('policy', this)" class="rec-btn btn-unified px-3 py-1.5 rounded-lg text-sm font-medium">法規條文檢查</button>
+            </div>
+            <div id="rec-result" class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm leading-relaxed">
+              👉 推薦：<strong>Gemini 4 Hydrogen</strong>（Thinking: <code class="font-mono">Medium</code>）— 反應極快，幾秒完成草稿！
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: Part 2 Switching & Quota -->
+    <section class="slide flex-col justify-center space-y-4" data-title="Part 2-2：切換模型與查看額度" data-section="Part 2：模型指南" data-time="28–32 分">
+      <div class="space-y-1">
+        <span class="text-sm font-semibold uppercase tracking-wider text-[var(--primary)]">Part 2 • 實機操作</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">如何切換模型、調整思考深度與查看額度？</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 space-y-2">
+          <img src="assets/model_selector_ui_1797929385464.jpg" alt="模型切換選單與額度面板畫面"
+            class="zoomable w-full rounded-xl border border-[var(--border)] cursor-zoom-in hover:opacity-95 transition"
+            data-caption="下方模型下拉選單（含 Thinking Level）與右側 Models & Usage 額度條" />
+          <div class="text-xs text-[var(--muted-foreground)] text-center">🔍 點擊圖片可放大檢視選單與額度條</div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-3">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
+            <h3 class="text-base font-bold">1. 對話中途隨時切換模型</h3>
+            <ol class="space-y-1.5 text-sm text-[var(--muted-foreground)] list-decimal list-inside leading-relaxed">
+              <li>點擊對話框下方 <strong>模型按鈕</strong>。</li>
+              <li>依需求挑選模型，同一個對話中途也能切換！</li>
+            </ol>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
+            <h3 class="text-base font-bold">2. 思考深度（Thinking Level）口訣</h3>
+            <ul class="text-sm text-[var(--muted-foreground)] space-y-1">
+              <li>• <strong>Low / Medium（預設）：</strong>寫信、摘要、改錯字，快又準。</li>
+              <li>• <strong>High / Extra：</strong>跨處室排班、預算/法規衝突檢查再用。</li>
+            </ul>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-1">
+            <h3 class="text-base font-bold">3. 查看剩餘額度（View Usage）</h3>
+            <p class="text-sm text-[var(--muted-foreground)]">點選單底部的 <strong>View Usage</strong> 或 <strong>Settings &gt; Models &amp; Usage</strong> 查看 5 小時／每週重置時間。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: Part 3 Slash Commands & Skills Overview -->
+    <section class="slide flex-col justify-center space-y-4" data-title="Part 3-1：常用指令與行政 Skills 全景" data-section="Part 3：指令與實作" data-time="32–35 分">
+      <div class="space-y-1">
+        <span class="text-sm font-semibold uppercase tracking-wider text-[var(--primary)]">Part 3 • 工具箱導覽</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">五大行政必學 Slash Commands (<code class="font-mono">/</code>) 與 Skills</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 space-y-2">
+          <img src="assets/admin_skills_map_1797926778405.jpg" alt="行政人員常用指令與 Skills 應用地圖"
+            class="zoomable w-full rounded-xl border border-[var(--border)] cursor-zoom-in hover:opacity-95 transition"
+            data-caption="校內行政人員常用 Slash Commands 與 Skills 全景圖" />
+          <div class="text-xs text-[var(--muted-foreground)] text-center">🔍 點擊圖片可放大檢視四大應用分支</div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+              <div class="font-mono text-sm font-bold text-[var(--primary)]">/grill-me</div>
+              <div class="text-sm font-bold">選擇題反問釐清需求</div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">任務模糊時，AI 一題一題問清楚。</p>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+              <div class="font-mono text-sm font-bold text-[var(--primary)]">/plan</div>
+              <div class="text-sm font-bold">先寫計畫書再動手</div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">審核確認後才產出正式文件或網頁。</p>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+              <div class="font-mono text-sm font-bold text-[var(--primary)]">/schedule</div>
+              <div class="text-sm font-bold">定時任務與自動提醒</div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">設定週五週報或每月安檢自動提醒。</p>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+              <div class="font-mono text-sm font-bold text-[var(--primary)]">/learn ⭐</div>
+              <div class="text-sm font-bold">把修正經驗存成技能</div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">教過 AI 一次校內格式，以後永遠記住！</p>
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 text-sm space-y-1">
+            <div>🌐 <strong>上網查詢與測試：</strong><code class="font-mono text-[var(--primary)]">/browser</code>（瀏覽公告、驗證網頁）</div>
+            <div>☁️ <strong>Google 雲端整合：</strong><code class="font-mono">gdrive / gdocs / gsheets / gcalendar</code></div>
+            <div>🎨 <strong>活動網頁與看板：</strong><code class="font-mono">web-app-development / generative_ui</code></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: Part 3 Hands-on Details: @ Mention, File Upload & /schedule -->
+    <section class="slide flex-col justify-center space-y-4" data-title="Part 3-2：實作細節：檔案點名 (@) 與排程 (/schedule)" data-section="Part 3：指令與實作" data-time="35–39 分">
+      <div class="space-y-1">
+        <span class="text-sm font-semibold uppercase tracking-wider text-[var(--primary)]">Part 3 • 實作細節</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">如何餵資料給 AI (<code class="font-mono">@</code>) 與設定自動提醒 (<code class="font-mono">/schedule</code>)？</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 space-y-2">
+          <img src="assets/at_mention_schedule_ui_1797938676331.jpg" alt="@ 點名檔案與 /schedule 排程畫面"
+            class="zoomable w-full rounded-xl border border-[var(--border)] cursor-zoom-in hover:opacity-95 transition"
+            data-caption="左側輸入 @ 點名本機檔案或 Google Drive；右側 /schedule 自動排程卡" />
+          <div class="text-xs text-[var(--muted-foreground)] text-center">🔍 點擊圖片可放大檢視輸入框 @ 與排程面板</div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-3">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
+            <h3 class="text-base font-bold text-[var(--primary)]">📄 公文與會議紀錄 3 步驟標準作業</h3>
+            <ol class="text-sm space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li><strong>拖曳或放進資料夾：</strong>把逐字稿 <code class="font-mono">.txt</code> 或舊公文範本放進工作區。</li>
+              <li><strong>輸入 <code class="font-mono">@</code> 精準點名：</strong>打 <code class="font-mono">@會議紀錄.txt</code> 叫 AI 只讀這份檔案（也可 <code class="font-mono">@Google Drive</code>）。</li>
+              <li><strong>下指令產出：</strong>請 AI「條列決議事項、負責處室與期限，並草擬知會信」。</li>
+            </ol>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
+            <h3 class="text-base font-bold text-[var(--primary)]">⏰ <code class="font-mono">/schedule</code> 行政排程設定範例</h3>
+            <p class="text-sm text-[var(--muted-foreground)]">直接用白話描述時間與任務，系統會自動建立週期排程（左側 <strong>Scheduled Tasks</strong> 可隨時暫停或立即執行）：</p>
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs font-mono">
+              /schedule 每週五下午 14:00 彙整本週待辦事項，並比對 Google Calendar 列出下週重點會議提醒。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: Part 3 /learn Skill Deep Dive -->
+    <section class="slide flex-col justify-center space-y-4" data-title="Part 3-3：必學神技 /learn — 讓 AI 記住校內規矩" data-section="Part 3：指令與實作" data-time="39–43 分">
+      <div class="space-y-1">
+        <span class="text-sm font-semibold uppercase tracking-wider text-[var(--primary)]">Part 3 • 進階必學 Skill</span>
+        <h2 class="text-2xl sm:text-3xl font-bold"><code class="font-mono">/learn</code>：教過 AI 一次校內規矩，以後永遠自動遵守！</h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 space-y-2">
+          <img src="assets/learn_command_ui_1797938673232.jpg" alt="/learn 技能建立提案畫面"
+            class="zoomable w-full rounded-xl border border-[var(--border)] cursor-zoom-in hover:opacity-95 transition"
+            data-caption="糾正 AI 格式後輸入 /learn → 產生 Rule/Skill 提案卡片 → 點選 Approve & Save" />
+          <div class="text-xs text-[var(--muted-foreground)] text-center">🔍 點擊圖片可放大檢視 /learn 提案卡片</div>
+        </div>
+
+        <div class="lg:col-span-6 space-y-3">
+          <div class="bg-[var(--card)] border-2 border-[var(--primary)] rounded-2xl p-4 space-y-2">
+            <h3 class="text-base font-bold text-[var(--primary)]">💡 為什麼行政人員超需要 <code class="font-mono">/learn</code>？</h3>
+            <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+              每次寫公文或家長通知單，都要提醒 AI「要用民國年、學校全銜、加註聯絡電話與分機」很麻煩！只要在對話中糾正它一次，接著輸入 <code class="font-mono font-bold text-[var(--foreground)]">/learn</code>，AI 就會把您的要求整理成永久的 <strong>Rule（規範）</strong> 或 <strong>Skill（作業流程）</strong>。
+            </p>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
+            <h3 class="text-base font-bold">🔄 三步驟完成「經驗固化」</h3>
+            <ol class="text-sm space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li><strong>正常修正 AI：</strong>「不對，日期請統一用民國 115 年，結尾加上『○○國中教務處敬啟』。」</li>
+              <li><strong>輸入 <code class="font-mono text-[var(--primary)]">/learn</code>：</strong>AI 自動分析剛才的修正重點並分類成 Rule 或 Skill。</li>
+              <li><strong>審核並儲存：</strong>畫面上出現提案卡片（Proposal），確認無誤點 <strong>Approve &amp; Save</strong> 即永久生效！（不會覆蓋您不想改的設定）</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: Part 3 Department Custom Prompts (7 Tabs: Common + 6 Departments) -->
+    <section class="slide flex-col justify-center space-y-4" data-title="Part 3-4：六大處室客製化練習提示詞庫" data-section="Part 3：指令與實作" data-time="43–47 分">
+      <div class="space-y-1">
+        <span class="text-sm font-semibold uppercase tracking-wider text-[var(--primary)]">Part 3 • 現場實戰演練</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">六大處室專屬練習提示詞（點擊一鍵複製！）</h2>
+      </div>
+
+      <!-- Department Tabs -->
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="dept-tab btn-unified-active px-3.5 py-2 rounded-lg text-sm font-bold" data-dept="common">🌟 共同演練</button>
+        <button type="button" class="dept-tab btn-unified px-3.5 py-2 rounded-lg text-sm font-bold" data-dept="academic">📚 教務處</button>
+        <button type="button" class="dept-tab btn-unified px-3.5 py-2 rounded-lg text-sm font-bold" data-dept="student">🏃 學務處</button>
+        <button type="button" class="dept-tab btn-unified px-3.5 py-2 rounded-lg text-sm font-bold" data-dept="general">🏢 總務處</button>
+        <button type="button" class="dept-tab btn-unified px-3.5 py-2 rounded-lg text-sm font-bold" data-dept="counseling">💚 輔導室</button>
+        <button type="button" class="dept-tab btn-unified px-3.5 py-2 rounded-lg text-sm font-bold" data-dept="personnel">👔 人事室</button>
+        <button type="button" class="dept-tab btn-unified px-3.5 py-2 rounded-lg text-sm font-bold" data-dept="accounting">💰 會計/出納</button>
+      </div>
+
+      <!-- Common -->
+      <div id="dept-common" class="dept-panel space-y-3">
+        <div class="bg-[var(--card)] border-2 border-[var(--primary)] rounded-2xl p-6 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-bold text-base">現場共同實作：親職教育講座籌備（/grill-me + /plan）</div>
+            <button type="button" onclick="copyPrompt(this)" class="btn-unified-active px-4 py-1.5 rounded-lg text-sm font-bold shrink-0">📋 一鍵複製</button>
+          </div>
+          <pre class="prompt-text whitespace-pre-wrap text-sm font-mono bg-[var(--background)] border border-[var(--border)] rounded-xl p-4 leading-relaxed">/grill-me /plan 我需要籌備下個月的「校內親職教育講座」，還要發一份給家長的邀請通知單與校內工作分配表。請先透過問答幫我釐清所有必要細節，再幫我產出完整執行計畫。</pre>
+        </div>
+      </div>
+
+      <!-- Academic Affairs -->
+      <div id="dept-academic" class="dept-panel hidden grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-1.5">
+            <div class="text-xs font-mono text-[var(--primary)]">/grill-me /plan</div>
+            <div class="font-bold text-base">1. 段考監考與試場檢查</div>
+            <pre class="prompt-text whitespace-pre-wrap text-xs font-mono bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 leading-relaxed">/grill-me /plan 我要規劃下個月全校第一次定期評量的試務工作，需要包含監考排班原則、試卷領取回收流程與考前 3 天檢查清單。請先問我年級與節數等細節再產出計畫。</pre>
+          </div>
+          <button type="button" onclick="copyPrompt(this)" class="btn-unified-active w-full py-2 rounded-lg text-sm font-bold">📋 一鍵複製</button>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-1.5">
+            <div class="text-xs font-mono text-[var(--primary)]">gdrive / gdocs</div>
+            <div class="font-bold text-base">2. 課程計畫摘要與通知信</div>
+            <pre class="prompt-text whitespace-pre-wrap text-xs font-mono bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 leading-relaxed">請幫我讀取 Google Drive 中「115學年度課程計畫審查意見」文件，整理出各領域待修正的重點清單（依嚴重度排序），並草擬一封禮貌通知各領域召集人的 Email。</pre>
+          </div>
+          <button type="button" onclick="copyPrompt(this)" class="btn-unified-active w-full py-2 rounded-lg text-sm font-bold">📋 一鍵複製</button>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-1.5">
+            <div class="text-xs font-mono text-[var(--primary)]">gsheets + generative_ui</div>
+            <div class="font-bold text-base">3. 學習扶助成績趨勢看板</div>
+            <pre class="prompt-text whitespace-pre-wrap text-xs font-mono bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 leading-relaxed">請讀取我資料夾裡去識別化後的「學習扶助篩選測驗統計.csv」，統計各年級國英數三科的通過率，並做一個可投影的互動式長條圖看板供教務會議報告。</pre>
+          </div>
+          <button type="button" onclick="copyPrompt(this)" class="btn-unified-active w-full py-2 rounded-lg text-sm font-bold">📋 一鍵複製</button>
+        </div>
+      </div>
+
+      <!-- Student Affairs -->
+      <div id="dept-student" class="dept-panel hidden grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-1.5">
+            <div class="text-xs font-mono text-[var(--primary)]">/grill-me /plan</div>
+            <div class="font-bold text-base">1. 校慶運動會雨天備案</div>
+            <pre class="prompt-text whitespace-pre-wrap text-xs font-mono bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 leading-relaxed">/grill-me /plan 我們下個月要舉辦全校校慶運動會，請先透過問答了解校內室內場地與活動項目，幫我產出「晴天版」與「雨天備案版」的流程表與各組人力分配表。</pre>
+          </div>
+          <button type="button" onclick="copyPrompt(this)" class="btn-unified-active w-full py-2 rounded-lg text-sm font-bold">📋 一鍵複製</button>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-1.5">
+            <div class="text-xs font-mono text-[var(--primary)]">gsheets + /schedule</div>
+            <div class="font-bold text-base">2. 社團報名統計與追蹤</div>
+            <pre class="prompt-text whitespace-pre-wrap text-xs font-mono bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 leading-relaxed">請讀取 Google Sheet「本學期社團報名統計」，列出目前人數未達開班門檻的社團，以及尚未完成選社的班級人數統計，並草擬給導師的提醒訊息。</pre>
+          </div>
+          <button type="button" onclick="copyPrompt(this)" class="btn-unified-active w-full py-2 rounded-lg text-sm font-bold">📋 一鍵複製</button>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-1.5">
+            <div class="text-xs font-mono text-[var(--primary)]">web-app-development</div>
+            <div class="font-bold text-base">3. 反霸凌／品德宣導活動頁</div>
+            <pre class="prompt-text whitespace-pre-wrap text-xs font-mono bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 leading-relaxed">請幫我製作一個單頁式的「友善校園週主題活動網頁」，風格活潑溫暖，包含活動日期、有獎徵答規則、求助管道資訊卡片與常見問題 Q&amp;A。</pre>
+          </div>
+          <button type="button" onclick="copyPrompt(this)" class="btn-unified-active w-full py-2 rounded-lg text-sm font-bold">📋 一鍵複製</button>
+        </div>
+      </div>
+
+      <!-- General Affairs -->
+      <div id="dept-general" class="dept-panel hidden grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-1.5">
+            <div class="text-xs font-mono text-[var(--primary)]">/grill-me /plan</div>
+            <div class="font-bold text-base">1. 設備採購／修繕需求盤點</div>
+            <pre class="prompt-text whitespace-pre-wrap text-xs font-mono bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 leading-relaxed">/grill-me /plan 本處室預計辦理「普通教室投影機汰換採購案」，請先反問我預算級距、施工時程限制與驗收需求，再幫我整理採購規格需求書大綱與進度甘特圖。</pre>
+          </div>
+          <button type="button" onclick="copyPrompt(this)" class="btn-unified-active w-full py-2 rounded-lg text-sm font-bold">📋 一鍵複製</button>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-1.5">
+            <div class="text-xs font-mono text-[var(--primary)]">gsheets + generative_ui</div>
+            <div class="font-bold text-base">2. 教室設備報修月報看板</div>
+            <pre class="prompt-text whitespace-pre-wrap text-xs font-mono bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 leading-relaxed">請讀取「本學期教室設備報修紀錄」試算表，統計各棟大樓最常發生故障的設備類別（冷氣、水電、門窗、資訊設備）與平均修復天數，做成視覺化月報表。</pre>
+          </div>
+          <button type="button" onclick="copyPrompt(this)" class="btn-unified-active w-full py-2 rounded-lg text-sm font-bold">📋 一鍵複製</button>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-1.5">
+            <div class="text-xs font-mono text-[var(--primary)]">/schedule + gcalendar</div>
+            <div class="font-bold text-base">3. 消防與水電安檢定時提醒</div>
+            <pre class="prompt-text whitespace-pre-wrap text-xs font-mono bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 leading-relaxed">/schedule 每個月 1 號早上 09:00 提醒我檢查本月「飲水機濾心更換、消防設備巡檢與電梯保養」排程，並幫我比對 Google Calendar 確認廠商進校施工空檔。</pre>
+          </div>
+          <button type="button" onclick="copyPrompt(this)" class="btn-unified-active w-full py-2 rounded-lg text-sm font-bold">📋 一鍵複製</button>
+        </div>
+      </div>
+
+      <!-- Counseling Office -->
+      <div id="dept-counseling" class="dept-panel hidden grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-1.5">
+            <div class="text-xs font-mono text-[var(--primary)]">/grill-me /plan</div>
+            <div class="font-bold text-base">1. 生涯發展／升學博覽會</div>
+            <pre class="prompt-text whitespace-pre-wrap text-xs font-mono bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 leading-relaxed">/grill-me /plan 輔導室預計辦理高二/國九「生涯探索與升學宣導講座」，請先詢問我邀請講師人數、場地配置與班級輪流時段，再產出活動企劃與行前通知單。</pre>
+          </div>
+          <button type="button" onclick="copyPrompt(this)" class="btn-unified-active w-full py-2 rounded-lg text-sm font-bold">📋 一鍵複製</button>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-1.5">
+            <div class="text-xs font-mono text-[var(--primary)]">gdrive + gdocs</div>
+            <div class="font-bold text-base">2. 親師輔導專欄文宣潤稿</div>
+            <pre class="prompt-text whitespace-pre-wrap text-xs font-mono bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 leading-relaxed">請把這份「青少年情緒溝通與網路使用建議」初稿改寫成溫暖、易讀的親師週報短文（約 500 字），分成 3 個家長立刻能做的具體小步驟。</pre>
+          </div>
+          <button type="button" onclick="copyPrompt(this)" class="btn-unified-active w-full py-2 rounded-lg text-sm font-bold">📋 一鍵複製</button>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-1.5">
+            <div class="text-xs font-mono text-[var(--primary)]">gsheets + generative_ui</div>
+            <div class="font-bold text-base">3. 輔導需求問卷匿名統計</div>
+            <pre class="prompt-text whitespace-pre-wrap text-xs font-mono bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 leading-relaxed">請讀取去識別化後的「全校心理健康與升學需求問卷統計.csv」，分析各年級最關心的前三大主題，並產出主管會報用的視覺化摘要圖表。</pre>
+          </div>
+          <button type="button" onclick="copyPrompt(this)" class="btn-unified-active w-full py-2 rounded-lg text-sm font-bold">📋 一鍵複製</button>
+        </div>
+      </div>
+
+      <!-- Personnel Office -->
+      <div id="dept-personnel" class="dept-panel hidden grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-1.5">
+            <div class="text-xs font-mono text-[var(--primary)]">/grill-me /plan</div>
+            <div class="font-bold text-base">1. 新進教師報到懶人包</div>
+            <pre class="prompt-text whitespace-pre-wrap text-xs font-mono bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 leading-relaxed">/grill-me /plan 我要製作新學期「新進教職員報到應備文件與流程檢查清單」，請先反問我本校專任/代理教師的報到差異，再產出圖表化的報到指引與知會信。</pre>
+          </div>
+          <button type="button" onclick="copyPrompt(this)" class="btn-unified-active w-full py-2 rounded-lg text-sm font-bold">📋 一鍵複製</button>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-1.5">
+            <div class="text-xs font-mono text-[var(--primary)]">/learn + gdocs</div>
+            <div class="font-bold text-base">2. 差勤與研習時數通知規範</div>
+            <pre class="prompt-text whitespace-pre-wrap text-xs font-mono bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 leading-relaxed">請幫我草擬一份「提醒教職員於月底前完成法定研習時數（性平、資安、環教）」的全校公告，語氣親切明確，並附上常見 Q&amp;A。</pre>
+          </div>
+          <button type="button" onclick="copyPrompt(this)" class="btn-unified-active w-full py-2 rounded-lg text-sm font-bold">📋 一鍵複製</button>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-1.5">
+            <div class="text-xs font-mono text-[var(--primary)]">/schedule</div>
+            <div class="font-bold text-base">3. 教師甄選／考績期程提醒</div>
+            <pre class="prompt-text whitespace-pre-wrap text-xs font-mono bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 leading-relaxed">/schedule 每個月 15 號早上 09:30 提醒我檢查本月「法定研習時數達標率」與「教評會開會資料準備進度」。</pre>
+          </div>
+          <button type="button" onclick="copyPrompt(this)" class="btn-unified-active w-full py-2 rounded-lg text-sm font-bold">📋 一鍵複製</button>
+        </div>
+      </div>
+
+      <!-- Accounting & Cashier -->
+      <div id="dept-accounting" class="dept-panel hidden grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-1.5">
+            <div class="text-xs font-mono text-[var(--primary)]">/grill-me /plan</div>
+            <div class="font-bold text-base">1. 校內經費核銷防呆指引</div>
+            <pre class="prompt-text whitespace-pre-wrap text-xs font-mono bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 leading-relaxed">/grill-me /plan 很多老師常搞錯發票抬頭、統編與講師鐘點費核銷單據。請先問我本校核銷規定與常見退件原因，再做一份一頁式「經費核銷防呆檢查表」。</pre>
+          </div>
+          <button type="button" onclick="copyPrompt(this)" class="btn-unified-active w-full py-2 rounded-lg text-sm font-bold">📋 一鍵複製</button>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-1.5">
+            <div class="text-xs font-mono text-[var(--primary)]">gsheets + generative_ui</div>
+            <div class="font-bold text-base">2. 各處室預算執行率看板</div>
+            <pre class="prompt-text whitespace-pre-wrap text-xs font-mono bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 leading-relaxed">請讀取去識別化的「本學期各處室經常門預算執行進度表.csv」，計算各處室執行率百分比，標註低於 50% 的項目並做成互動式進度看板。</pre>
+          </div>
+          <button type="button" onclick="copyPrompt(this)" class="btn-unified-active w-full py-2 rounded-lg text-sm font-bold">📋 一鍵複製</button>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-1.5">
+            <div class="text-xs font-mono text-[var(--primary)]">/schedule</div>
+            <div class="font-bold text-base">3. 月底關帳與收據催繳提醒</div>
+            <pre class="prompt-text whitespace-pre-wrap text-xs font-mono bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5 leading-relaxed">/schedule 每個月 22 號早上 09:00 提醒我發出「月底經費核銷截止提醒信」給各處室，並幫我預擬本月的提醒公告草稿。</pre>
+          </div>
+          <button type="button" onclick="copyPrompt(this)" class="btn-unified-active w-full py-2 rounded-lg text-sm font-bold">📋 一鍵複製</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: Live Troubleshooting -->
+    <section class="slide flex-col justify-center space-y-5" data-title="課中排錯實戰：卡關時怎麼辦？" data-section="排錯與資安" data-time="45–47 分">
+      <div class="space-y-1">
+        <span class="text-sm font-semibold uppercase tracking-wider text-[var(--primary)]">課中急救包</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">現場最常遇到的 3 個卡關狀況與即時解法</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
+          <div class="text-base font-bold text-[var(--primary)]">❓ 狀況 1：學校帳號登入失敗</div>
+          <p class="text-sm text-[var(--muted-foreground)]">畫面顯示 <em>Access Disabled</em> 或找不到方案。</p>
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm">
+            <strong>✅ 解法：</strong>代表學校網管尚未開通，請先登出並改用<strong>個人 <code class="font-mono">@gmail.com</code></strong> 登入練習。
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
+          <div class="text-base font-bold text-[var(--primary)]">❓ 狀況 2：Plugins 連不上雲端</div>
+          <p class="text-sm text-[var(--muted-foreground)]">啟用 Google Drive/Sheets 後卻讀不到檔案。</p>
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm">
+            <strong>✅ 解法：</strong>確認登入 Antigravity 的帳號與要讀的雲端硬碟是<strong>同一個帳號</strong>，並檢查瀏覽器是否阻擋彈出授權視窗。
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-3">
+          <div class="text-base font-bold text-[var(--primary)]">❓ 狀況 3：額度快用完了</div>
+          <p class="text-sm text-[var(--muted-foreground)]">跳出 Quota 達到上限提示或不能選 Neon。</p>
+          <div class="p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm">
+            <strong>✅ 解法：</strong>點 <strong>View Usage</strong> 看重置時間；日常文書改用 <strong>Gemini 4 Hydrogen</strong> 最省額度。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 13: De-identification Practical Examples -->
+    <section class="slide flex-col justify-center space-y-5" data-title="資安實戰：個資去識別化前後對照" data-section="排錯與資安" data-time="47–49 分">
+      <div class="space-y-1">
+        <span class="text-sm font-semibold uppercase tracking-wider text-[var(--primary)]">校內資安實戰</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">學生／教職員資料丟給 AI 前，如何「去識別化」？</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-[var(--card)] border-2 border-[var(--error)]/60 rounded-2xl p-6 space-y-3">
+          <div class="text-lg font-bold text-[var(--error)]">❌ 危險做法（禁止直接上傳）</div>
+          <p class="text-sm text-[var(--muted-foreground)]">直接把教務系統匯出的原始 Excel 拖進對話框：</p>
+          <pre class="text-xs font-mono bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 overflow-x-auto">班級,座號,姓名,身分證字號,家長手機,國文,英文
+901,01,王小明,A123456789,0912-345-678,82,76
+901,02,陳小華,A234567890,0922-111-222,55,48</pre>
+          <p class="text-xs text-[var(--error)]">⚠️ 包含真實姓名、身分證字號與手機，違反校園個資保護規範！</p>
+        </div>
+
+        <div class="bg-[var(--card)] border-2 border-[var(--success)]/70 rounded-2xl p-6 space-y-3">
+          <div class="text-lg font-bold text-[var(--success)]">✅ 安全做法（先刪欄位／換代號）</div>
+          <p class="text-sm text-[var(--muted-foreground)]">在 Excel 先刪除姓名、身分證、電話欄位，只留「班級＋編號＋數據」：</p>
+          <pre class="text-xs font-mono bg-[var(--background)] border border-[var(--border)] rounded-xl p-3 overflow-x-auto">班級,學生編號,國文,英文
+901,S01,82,76
+901,S02,55,48</pre>
+          <p class="text-xs text-[var(--success)]">🛡️ AI 一樣能精準算平均、畫長條圖、挑出需扶助編號，完全不洩漏任何個資！</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 14: Checklist, FAQ & Resources -->
+    <section class="slide flex-col justify-center space-y-5" data-title="Q&A、課後檢核表與官方資源" data-section="Q&A 與資源" data-time="49–50 分">
+      <div class="space-y-1">
+        <span class="text-sm font-semibold uppercase tracking-wider text-[var(--primary)]">結尾與 Q&amp;A</span>
+        <h2 class="text-2xl sm:text-3xl font-bold">今日帶走的 4 項成果與官方資源</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 space-y-3">
+          <h3 class="font-bold text-lg">✅ 課後自我檢核表（打勾看看！）</h3>
+          <ul class="space-y-2.5 text-base leading-relaxed">
+            <li>☑️ 電腦已安裝 Antigravity App 並選好 <strong>Knowledge Work</strong></li>
+            <li>☑️ 已建立專屬工作區並連接 Google Drive / Sheets</li>
+            <li>☑️ 知道日常用 <strong>Hydrogen</strong>、複雜用 <strong>Orchestrator / Neon</strong></li>
+            <li>☑️ 至少試過一次 <code class="font-mono text-[var(--primary)]">/grill-me /plan</code> 與 <code class="font-mono text-[var(--primary)]">/learn</code></li>
+          </ul>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 space-y-3">
+          <h3 class="font-bold text-lg">📚 官方延伸閱讀與下載</h3>
+          <ul class="space-y-2.5 text-base">
+            <li>• 下載頁：<a href="https://antigravity.google/download" target="_blank" class="text-[var(--link)] underline font-mono">antigravity.google/download</a></li>
+            <li>• 繁體中文入門：<a href="https://antigravity.google/docs/getting-started/?hl=zh-tw" target="_blank" class="text-[var(--link)] underline font-mono">antigravity.google/docs/getting-started/?hl=zh-tw</a></li>
+            <li>• 模型與指令指南：<a href="https://antigravity.google/docs/models" target="_blank" class="text-[var(--link)] underline font-mono">antigravity.google/docs/models</a></li>
+          </ul>
+          <div class="pt-3 border-t border-[var(--border)] text-sm text-[var(--muted-foreground)]">
+            投影快捷鍵：<span class="kbd">←</span> <span class="kbd">→</span> 翻頁 · <span class="kbd">G</span> 目錄 · <span class="kbd">F</span> 全螢幕
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let current = 0;
+
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const counter = document.getElementById('slide-counter');
+    const progressBar = document.getElementById('progress-bar');
+    const sectionBadge = document.getElementById('slide-section-badge');
+    const timeBadge = document.getElementById('slide-time-badge');
+    const gridModal = document.getElementById('grid-modal');
+    const gridContainer = document.getElementById('grid-container');
+    const imgModal = document.getElementById('img-modal');
+    const imgModalSrc = document.getElementById('img-modal-src');
+    const imgModalCaption = document.getElementById('img-modal-caption');
+
+    // Font Size Switcher (Default: lg = 20px)
+    const fontSizes = { sm: '15px', md: '18px', lg: '20px' };
+    document.querySelectorAll('.font-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.documentElement.style.fontSize = fontSizes[btn.dataset.size];
+        document.querySelectorAll('.font-btn').forEach(b => {
+          b.className = 'font-btn btn-unified px-2.5 py-1 rounded-md font-medium';
+        });
+        btn.className = 'font-btn btn-unified-active px-2.5 py-1 rounded-md font-bold';
+      };
+    });
+
+    // Image Zoom Lightbox
+    document.querySelectorAll('.zoomable').forEach(img => {
+      img.onclick = () => {
+        imgModalSrc.src = img.src;
+        imgModalCaption.textContent = img.dataset.caption || img.alt;
+        imgModal.classList.remove('hidden');
+      };
+    });
+    document.getElementById('btn-close-img').onclick = () => imgModal.classList.add('hidden');
+    imgModal.onclick = (e) => { if (e.target === imgModal) imgModal.classList.add('hidden'); };
+
+    function renderGrid() {
+      gridContainer.innerHTML = '';
+      slides.forEach((s, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `${idx === current ? 'btn-unified-active' : 'btn-unified'} text-left p-4 rounded-xl space-y-1`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-xs opacity-80">
+            <span class="font-mono">#${idx + 1} · ${s.dataset.section}</span>
+            <span>${s.dataset.time}</span>
+          </div>
+          <div class="font-bold text-base">${s.dataset.title}</div>
+        `;
+        card.onclick = () => { goToSlide(idx); gridModal.classList.add('hidden'); };
+        gridContainer.appendChild(card);
+      });
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides[current].classList.remove('active');
+      current = index;
+      slides[current].classList.add('active');
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+      sectionBadge.textContent = slides[current].dataset.section;
+      timeBadge.textContent = slides[current].dataset.time;
+      btnPrev.disabled = current === 0;
+      btnNext.disabled = current === slides.length - 1;
+    }
+
+    btnPrev.onclick = () => goToSlide(current - 1);
+    btnNext.onclick = () => goToSlide(current + 1);
+    document.getElementById('btn-grid').onclick = () => { renderGrid(); gridModal.classList.remove('hidden'); };
+    document.getElementById('btn-close-grid').onclick = () => gridModal.classList.add('hidden');
+    document.getElementById('btn-fullscreen').onclick = () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        gridModal.classList.add('hidden');
+        imgModal.classList.add('hidden');
+      }
+      if (!gridModal.classList.contains('hidden') || !imgModal.classList.contains('hidden')) return;
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goToSlide(current + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goToSlide(current - 1); }
+      if (e.key.toLowerCase() === 'g') { renderGrid(); gridModal.classList.remove('hidden'); }
+      if (e.key.toLowerCase() === 'f') {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      }
+    });
+
+    // OS Switcher
+    document.querySelectorAll('.os-tab').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.os-tab').forEach(b => {
+          b.className = 'os-tab btn-unified px-4 py-2 rounded-lg text-sm font-bold';
+        });
+        btn.className = 'os-tab btn-unified-active px-4 py-2 rounded-lg text-sm font-bold';
+        document.querySelectorAll('.os-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`os-${btn.dataset.os}`).classList.remove('hidden');
+      };
+    });
+
+    // Hotspot Guide (Slide 5)
+    const hotspots = {
+      1: { tag: '區域 ① 說明', title: 'Projects（專案工作區）', desc: '請在電腦桌面建立一個「校務行政AI工作區」資料夾並在這裡選取它。AI 就能直接讀取裡面的會議紀錄或範本，也不會與其他業務混淆。' },
+      2: { tag: '區域 ② 說明', title: 'Plugins（外掛與雲端連線）', desc: '在這裡開啟 Google Drive、Docs、Sheets 與 Calendar 連線並登入授權，AI 就能直接幫您搜尋雲端硬碟文件與統計試算表！' },
+      3: { tag: '區域 ③ 說明', title: '/ 指令與 @ 點名區', desc: '輸入 / 可以呼叫工作模式（如 /grill-me、/plan、/schedule、/learn）；輸入 @ 可以點名資料夾裡的特定檔案或已啟用的外掛。' },
+      4: { tag: '區域 ④ 說明', title: 'Model Selector（模型切換鈕）', desc: '隨時點選切換 AI 助手（Hydrogen / Neon / Orchestrator），還能從選單底部的 View Usage 查看剩餘額度。' }
+    };
+    window.selectHotspot = (id) => {
+      const h = hotspots[id];
+      document.querySelectorAll('.hs-btn').forEach((b, idx) => {
+        b.className = idx + 1 === id
+          ? 'hs-btn btn-unified-active py-2 rounded-xl font-bold text-sm'
+          : 'hs-btn btn-unified py-2 rounded-xl font-bold text-sm';
+      });
+      document.getElementById('hotspot-detail').innerHTML = `
+        <div class="text-xs font-mono text-[var(--primary)]">${h.tag}</div>
+        <h3 class="text-xl font-bold">${h.title}</h3>
+        <p class="text-base text-[var(--muted-foreground)] leading-relaxed">${h.desc}</p>
+      `;
+    };
+
+    // Model Recommender (Slide 6)
+    const recs = {
+      email: '👉 推薦：<strong>Gemini 4 Hydrogen</strong>（Thinking: <code class="font-mono">Medium</code>）— 反應極快，幾秒完成草稿！',
+      plan: '👉 推薦：<strong>Orchestrator</strong>（若無付費方案則用 <code class="font-mono">Hydrogen High</code>）— 先規劃全校動線再拆解細項！',
+      policy: '👉 推薦：<strong>Gemini 4 Neon / Carbon</strong>（Thinking: <code class="font-mono">High / Extra</code>）— 深度推敲條文邏輯衝突！'
+    };
+    window.recommendModel = (key, btn) => {
+      document.querySelectorAll('.rec-btn').forEach(b => {
+        b.className = 'rec-btn btn-unified px-3 py-1.5 rounded-lg text-sm font-medium';
+      });
+      if (btn) btn.className = 'rec-btn btn-unified-active px-3 py-1.5 rounded-lg text-sm font-bold';
+      document.getElementById('rec-result').innerHTML = recs[key];
+    };
+
+    // Department Tabs (Slide 11)
+    document.querySelectorAll('.dept-tab').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.dept-tab').forEach(b => {
+          b.className = 'dept-tab btn-unified px-3.5 py-2 rounded-lg text-sm font-bold';
+        });
+        btn.className = 'dept-tab btn-unified-active px-3.5 py-2 rounded-lg text-sm font-bold';
+        document.querySelectorAll('.dept-panel').forEach(p => {
+          p.classList.add('hidden');
+          p.classList.remove('grid');
+        });
+        const target = document.getElementById(`dept-${btn.dataset.dept}`);
+        target.classList.remove('hidden');
+        if (btn.dataset.dept !== 'common') target.classList.add('grid');
+      };
+    });
+
+    // Copy Prompt
+    window.copyPrompt = (btn) => {
+      const card = btn.closest('.rounded-2xl');
+      const pre = card ? card.querySelector('.prompt-text') : null;
+      if (!pre) return;
+      navigator.clipboard.writeText(pre.textContent.trim()).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = '✅ 已複製！';
+        setTimeout(() => { btn.textContent = orig; }, 1500);
+      });
+    };
+
+    goToSlide(0);
+  </script>
+</body>
+</html>
